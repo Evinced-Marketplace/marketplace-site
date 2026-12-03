@@ -1,0 +1,485 @@
+---
+title: Site Scanner MCP Server — Microsoft 365 Copilot setup guide
+description: Add Evinced Site Scanner MCP to Microsoft 365 Copilot as a custom MCP connector, connect your Evinced account and ask Copilot about your accessibility scan results.
+---
+
+import { Aside, Card, CardGrid, LinkButton, LinkCard, Steps } from '@astrojs/starlight/components';
+import Figure from '../../../../components/Figure.astro';
+import portalTools from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/portal-tools.png';
+import portalRegister from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/portal-register.png';
+import portalAppSettings from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/portal-app-settings.png';
+import portalOauthSettings from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/portal-oauth-settings.png';
+import portalId from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/portal-id.png';
+import gallery from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/gallery.png';
+import type from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/type.png';
+import form from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/form.png';
+import authType from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/auth-type.png';
+import auth from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/auth.png';
+import login from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/login.png';
+import create from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/create.png';
+import success from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/success.png';
+import listed from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/listed.png';
+import details from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/details.png';
+import plugins from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/plugins.png';
+import pluginCard from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/plugin-card.png';
+import connect from '../../../../assets/guides/site-scanner-mcp/microsoft-365-copilot/connect.png';
+
+Connect **Microsoft 365 Copilot** to **Evinced Site Scanner MCP** and ask Copilot about your accessibility scan results in plain language. An admin registers the sign-in and adds the connector once; then each person connects their own Evinced account.
+
+<div class="print-hidden">
+	<LinkButton href="/guides/site-scanner-mcp/microsoft-365-copilot.pdf" variant="secondary" icon="document">
+		Download this guide as a PDF
+	</LinkButton>
+</div>
+
+## The setup at a glance
+
+<CardGrid>
+	<Card title="Part 1 · Register the sign-in" icon="information">
+		_Microsoft 365 admin, once_
+
+		1. [Open OAuth client registration](#step-1--open-oauth-client-registration)
+		2. [Enter the app settings](#step-2--enter-the-app-settings)
+		3. [Enter the OAuth settings](#step-3--enter-the-oauth-settings)
+		4. [Copy the registration ID](#step-4--copy-the-registration-id)
+	</Card>
+	<Card title="Part 2 · Add the connector" icon="setting">
+		_Microsoft 365 admin, once_
+
+		5. [Open Connectors](#step-5--open-connectors)
+		6. [Enter the server details](#step-6--enter-the-server-details)
+		7. [Choose OAuth 2.0 and authorize](#step-7--choose-oauth-20-and-authorize)
+		8. [Create the connector](#step-8--create-the-connector)
+	</Card>
+	<Card title="Part 3 · Start using it" icon="rocket">
+		_Everyone, once each_
+
+		9. [Connect your Evinced account](#step-9--connect-your-evinced-account)
+		10. [Confirm the connection](#step-10--confirm-the-connection)
+		11. [Ask a real question](#step-11--ask-a-real-question)
+	</Card>
+</CardGrid>
+
+**You need** the Global Administrator or AI Administrator role in Microsoft 365, a Microsoft 365 Copilot license for each person who uses the connector, an Evinced Site Scanner account, and about 15 minutes.
+
+## What you'll enter
+
+Every value used in steps 2, 3, 6 and 7. Copy them exactly.
+
+**Teams Developer Portal › OAuth client registration** (steps 2 and 3)
+
+| Field | Value |
+| --- | --- |
+| Registration name | `Evinced Site Scanner` |
+| Base URL | `https://site-scanner-mcp.evinced.io` |
+| Restrict usage by organization | **My organization only** |
+| Restrict usage by Teams app | **Any Teams app** |
+| Client ID | `iIHIYWjC4dNEWfjVw4g0knyUpgmNolGS` |
+| Client secret | `not-used-by-evinced` _(any text of 10 characters or more)_ |
+| Authorization endpoint | `https://site-scanner-mcp.evinced.io/authorize` |
+| Token endpoint | `https://site-scanner-mcp.evinced.io/token` |
+| Refresh endpoint | `https://site-scanner-mcp.evinced.io/token` |
+| Scope | _Leave empty_ |
+| Enable Proof Key for Code Exchange (PKCE) | On |
+| Client password authentication method | **HTTP Basic authentication** |
+
+**Microsoft 365 admin center › Connect to MCP server** (steps 6 and 7)
+
+| Field | Value |
+| --- | --- |
+| Display name | `Evinced Site Scanner` |
+| Description | `Evinced Site Scanner accessibility scan results: your monitored sites, scans, issues, components, and the fixes that matter most.` |
+| MCP endpoint URL | `https://site-scanner-mcp.evinced.io/mcp` |
+| Developer name | `Evinced` |
+| Website URL | `https://www.evinced.com` |
+| Privacy policy URL | `https://marketplace.evinced.com/policies/site-scanner-mcp/privacy/` |
+| Terms of use URL | `https://www.evinced.com/terms-of-use` |
+| Authentication type | **OAuth 2.0** |
+| Reference ID | _The registration ID from step 4_ |
+
+<Aside type="tip" title="Good to know">
+	- **Why two places?** Microsoft keeps OAuth settings in the Teams Developer Portal. The connector in the admin center points at them through the registration ID.
+	- **The client secret isn't used.** Evinced's sign-in is a public client protected by PKCE, so Evinced never checks the secret. The portal still requires one, so type any text of 10 characters or more, and choose HTTP Basic authentication.
+	- **Scope stays empty.** The Site Scanner server adds the scopes it needs.
+	- **Everyone signs in as themselves.** The sign-in in step 7 is only for the admin. Each person connects their own Evinced account (step 9) and sees only what that account can access.
+	- **One tool makes changes.** Every tool only reads your Evinced data except **Create Property**, which adds a property to your account. Copilot asks before it runs a tool that makes changes.
+</Aside>
+
+## Part 1 · Register the sign-in
+
+_A Microsoft 365 admin does this once, in the Teams Developer Portal._
+
+### Step 1 · Open OAuth client registration
+
+<Steps>
+
+1. Go to [dev.teams.microsoft.com/tools](https://dev.teams.microsoft.com/tools), sign in with your Microsoft 365 admin account, and click **OAuth client registration**.
+
+   <Figure
+   	src={portalTools}
+   	width={760}
+   	alt="The Teams Developer Portal's Tools page, with the OAuth client registration card highlighted as action 1."
+   />
+
+2. Click **Register client**.
+
+   <Figure
+   	src={portalRegister}
+   	width={760}
+   	alt="The OAuth client registration page with no registrations yet, and the Register client button highlighted as action 2."
+   />
+
+</Steps>
+
+### Step 2 · Enter the app settings
+
+<Steps>
+
+1. **Registration name**: `Evinced Site Scanner`
+2. **Base URL**:
+
+   ```text
+   https://site-scanner-mcp.evinced.io
+   ```
+
+3. **Restrict usage by organization**: keep **My organization only**.
+4. **Restrict usage by Teams app**: choose **Any Teams app (for testing and store validation only)**.
+
+</Steps>
+
+<Figure
+	src={portalAppSettings}
+	width={540}
+	alt="The App settings section: the registration name Evinced Site Scanner as action 1, the base URL as action 2, My organization only as action 3, and Any Teams app as action 4."
+/>
+
+<Aside type="caution">
+	Don't bind the registration to an **Existing Teams app**. A connector has no Teams app ID, and Microsoft says a bound registration makes every tool call fail.
+</Aside>
+
+### Step 3 · Enter the OAuth settings
+
+<Steps>
+
+1. **Client ID**
+
+   ```text
+   iIHIYWjC4dNEWfjVw4g0knyUpgmNolGS
+   ```
+
+2. **Client secret**: `not-used-by-evinced`, or any text of 10 characters or more.
+3. **Authorization endpoint**
+
+   ```text
+   https://site-scanner-mcp.evinced.io/authorize
+   ```
+
+4. **Token endpoint**
+
+   ```text
+   https://site-scanner-mcp.evinced.io/token
+   ```
+
+5. **Refresh endpoint**: the same as the token endpoint.
+
+   ```text
+   https://site-scanner-mcp.evinced.io/token
+   ```
+
+6. **Scope**: leave it empty.
+7. **Enable Proof Key for Code Exchange (PKCE)**: on.
+8. **Client password authentication method**: **HTTP Basic authentication**.
+9. Click **Save**.
+
+</Steps>
+
+<Figure
+	src={portalOauthSettings}
+	width={540}
+	alt="The OAuth settings section: client ID as action 1, client secret as action 2, the authorization, token and refresh endpoints as actions 3 to 5, the empty scope as action 6, PKCE switched on as action 7, HTTP Basic authentication as action 8 and the Save button as action 9."
+/>
+
+### Step 4 · Copy the registration ID
+
+<Steps>
+
+1. The page shows **OAuth configuration "Evinced Site Scanner" created successfully** and an **OAuth client registration ID**.
+2. Click the copy button next to the ID. You paste it in step 7.
+
+</Steps>
+
+<Figure
+	src={portalId}
+	width={540}
+	alt="The saved registration: the OAuth client registration ID box as action 1, its value censored, and the copy button as action 2."
+	caption="Registration ID censored for this guide"
+/>
+
+<Aside>You can find the ID again later: open **Tools › OAuth client registration** and choose **Evinced Site Scanner**.</Aside>
+
+## Part 2 · Add the connector
+
+_A Microsoft 365 admin does this once, in the Microsoft 365 admin center._
+
+### Step 5 · Open Connectors
+
+<Steps>
+
+1. Go to [admin.microsoft.com](https://admin.microsoft.com) and open **Copilot › Connectors**, on the **Gallery** tab.
+2. Scroll to **Created by your org** and click **Add** on **Create a new connector**.
+
+   <Figure
+   	src={gallery}
+   	width={760}
+   	alt="The Connectors gallery in the Microsoft 365 admin center: Copilot, Connectors in the menu as action 1, and the Add button on the Create a new connector card as action 2."
+   />
+
+3. Under **Select type**, click **Add** on **Connect to MCP server**.
+
+   <Figure
+   	src={type}
+   	width={760}
+   	alt="The Custom connector panel with two types, Connect to MCP server and Sync from data source. The Connect to MCP server card is highlighted and its Add button is action 3."
+   />
+
+</Steps>
+
+### Step 6 · Enter the server details
+
+<Steps>
+
+1. **Display name**: `Evinced Site Scanner`
+2. **Description**: Copilot reads it to decide when to use the connector.
+
+   ```text wrap
+   Evinced Site Scanner accessibility scan results: your monitored sites, scans, issues, components, and the fixes that matter most.
+   ```
+
+3. **MCP endpoint URL**
+
+   ```text
+   https://site-scanner-mcp.evinced.io/mcp
+   ```
+
+4. **Developer name**: `Evinced`
+5. **Website URL**: `https://www.evinced.com`
+6. **Privacy policy URL**
+
+   ```text
+   https://marketplace.evinced.com/policies/site-scanner-mcp/privacy/
+   ```
+
+7. **Terms of use URL**: `https://www.evinced.com/terms-of-use`
+
+</Steps>
+
+<Figure
+	src={form}
+	width={520}
+	alt="The Connect to MCP server form: display name as action 1, description as action 2, MCP endpoint URL as action 3, then developer name, website URL, privacy policy URL and terms of use URL as actions 4 to 7."
+/>
+
+### Step 7 · Choose OAuth 2.0 and authorize
+
+<Steps>
+
+1. **Authentication type**: choose **OAuth 2.0**.
+
+   <Figure
+   	src={authType}
+   	width={500}
+   	alt="The Authentication type list open, with four choices: None, OAuth 2.0, Entra SSO and DCR (OAuth 2.0). OAuth 2.0 is highlighted as action 1."
+   />
+
+2. **Reference ID**: paste the registration ID from [step 4](#step-4--copy-the-registration-id).
+3. Click **Authorize**. Sign in with your Evinced account in the window that opens.
+
+   <div class="figure-row">
+   	<Figure
+   		src={auth}
+   		width={440}
+   		alt="The Authenticate your MCP endpoint section: OAuth 2.0 as action 1, the Reference ID field as action 2, its value censored, and the Authorize button as action 3."
+   		caption="Reference ID censored for this guide"
+   	/>
+   	<Figure
+   		src={login}
+   		width={300}
+   		alt="The Evinced log-in page, with the email field and Continue button highlighted."
+   		caption="Sign in to Evinced"
+   	/>
+   </div>
+
+</Steps>
+
+<Aside type="caution">
+	Don't choose **DCR (OAuth 2.0)**. Microsoft's automatic registration needs a client secret, and Evinced's sign-in has none, so it fails. Use **OAuth 2.0** with the registration from Part 1.
+</Aside>
+
+### Step 8 · Create the connector
+
+<Steps>
+
+1. Check for the green check mark next to the **Reference ID**. The form fields above it are now locked.
+2. Tick **Notice** to accept Microsoft's connector terms.
+3. Click **Create**.
+
+</Steps>
+
+<Figure
+	src={create}
+	width={500}
+	alt="The bottom of the form after sign-in: the Reference ID with a green check mark, the Notice box ticked as action 1 and the Create button as action 2. The Reference ID value is censored."
+/>
+
+The admin center reports **Success**: **Created connection** and **Linking data source** are both checked.
+
+<Figure
+	src={success}
+	width={460}
+	alt="The Success page: Created connection, Evinced Site Scanner, and Linking data source, Your data source is linked and ready to use, both with green check marks."
+/>
+
+Click **Done**. On the **Your Connections** tab, **Evinced Site Scanner** shows as **Ready**.
+
+<Figure
+	src={listed}
+	width={760}
+	alt="The Your Connections tab filtered on Evinced, with the Evinced Site Scanner connection in state Ready."
+/>
+
+<Aside title="Choose who gets it">
+	Click **Evinced Site Scanner** to open its details. **Staged rollout** starts at **Visible to everyone**; click **Change** to offer it to selected users or groups first. **Allow information from this connection to appear in Copilot** switches it off for everyone.
+
+	<Figure
+		src={details}
+		width={420}
+		alt="The connection's details panel: Staged rollout, Visible to everyone, with its Change link as action 1, and the switch Allow information from this connection to appear in Copilot, On, as action 2."
+	/>
+</Aside>
+
+<Aside>Microsoft says a new connection can take up to 30 minutes to reach Copilot.</Aside>
+
+## Part 3 · Start using it
+
+_Everyone does this once, each with their own Evinced account._
+
+<Aside type="caution" title="A Microsoft 365 Copilot license is required">
+	Without a Microsoft 365 Copilot license, the free Copilot Chat still lists the plugin and lets you sign in, but it can't call the Site Scanner tools.
+</Aside>
+
+### Step 9 · Connect your Evinced account
+
+<Steps>
+
+1. Open [Microsoft 365 Copilot](https://m365.cloud.microsoft/chat) and click **Plugins**.
+2. Search for `Evinced`.
+3. Click **Evinced Site Scanner**.
+
+   <Figure
+   	src={plugins}
+   	width={760}
+   	alt="Microsoft 365 Copilot's Plugins page: Plugins in the menu as action 1, the search box with Evinced as action 2, and the Evinced Site Scanner result as action 3."
+   />
+
+4. Click **Add**.
+
+   <Figure
+   	src={pluginCard}
+   	width={600}
+   	alt="The Evinced Site Scanner plugin card, free to add and use, listing its Evinced Site Scanner connector and MCP endpoint URL, with the Add button as action 4."
+   />
+
+5. Click **Continue to Evinced Site Scanner**, then sign in with your Evinced account in the window that opens.
+
+   <div class="figure-row">
+   	<Figure
+   		src={connect}
+   		width={440}
+   		alt="The Connect to Evinced Site Scanner dialog, developed by Evinced, with the Continue to Evinced Site Scanner button as action 5."
+   	/>
+   	<Figure
+   		src={login}
+   		width={300}
+   		alt="The Evinced log-in page, with the email field and Continue button highlighted."
+   	/>
+   </div>
+
+6. The window closes and the card reads **Added**: you're connected.
+
+</Steps>
+
+### Step 10 · Confirm the connection
+
+The **whoami** tool only reads. It's the quickest way to check which Evinced account Copilot is using.
+
+<Steps>
+
+1. Start a new chat and ask:
+
+   ```text wrap
+   Use the Evinced Site Scanner connector to run its whoami tool.
+   ```
+
+2. Copilot replies with your Evinced account and tenant.
+
+</Steps>
+
+<Aside>Do this first in a new chat: Copilot asks you to confirm the tenant before it fetches any data.</Aside>
+
+### Step 11 · Ask a real question
+
+Ask in plain language. Copilot picks the Site Scanner tool that fits.
+
+<Steps>
+
+1. In the same chat, ask about your sites, for example:
+
+   ```text wrap
+   List my Evinced Site Scanner properties as a table: name, latest scan date and score.
+   ```
+
+2. Copilot runs the matching tool (here, **List Properties**) and answers from your live Site Scanner data.
+
+</Steps>
+
+
+## If something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| **"The authorization server does not support client_secret_basic or client_secret_post token endpoint authentication methods"** | You chose **DCR (OAuth 2.0)**. Choose **OAuth 2.0** instead and enter the registration ID from [step 4](#step-4--copy-the-registration-id). |
+| **"The sign-in window was blocked by the browser"** when you click Authorize | Allow pop-ups for `admin.cloud.microsoft` in your browser, then click **Authorize** again. |
+| **"Callback URL mismatch"** on the Evinced sign-in page | Evinced's sign-in doesn't recognise Microsoft 365 Copilot. Email [support@evinced.com](mailto:support@evinced.com). |
+| **"Client secret must be at least 10 characters"** in the Developer Portal | The secret isn't used, but it needs 10 characters or more. Type `not-used-by-evinced`. |
+| **"I can't run the Evinced Site Scanner connector"** in a chat | Copilot can't reach the tools yet. Check that your account shows a Microsoft 365 Copilot license, not **M365 Copilot (Basic)**: a new license can take a while to apply. A new connection can also take up to 30 minutes. Then check that the plugin reads **Added** ([step 9](#step-9--connect-your-evinced-account)). |
+
+<Aside type="tip" title="Still stuck?">
+	Email [support@evinced.com](mailto:support@evinced.com) and include the MCP endpoint URL, `https://site-scanner-mcp.evinced.io/mcp`.
+</Aside>
+
+## That's it
+
+**Evinced Site Scanner** is ready in Microsoft 365 Copilot. Each person connects their own Evinced account once.
+
+<CardGrid>
+	<LinkCard
+		title="How to use it"
+		href="/guides/site-scanner-mcp/using/"
+		description="What to ask once it's connected, with example prompts."
+	/>
+	<LinkCard
+		title="Claude setup guide"
+		href="/guides/site-scanner-mcp/claude/"
+		description="Add the same server to your Claude organization."
+	/>
+	<LinkCard
+		title="ChatGPT setup guide"
+		href="/guides/site-scanner-mcp/chatgpt/"
+		description="Add the same server to your ChatGPT workspace."
+	/>
+	<LinkCard
+		title="Privacy policy"
+		href="/policies/site-scanner-mcp/privacy/"
+		description="What the Site Scanner MCP Server handles, and why."
+	/>
+</CardGrid>

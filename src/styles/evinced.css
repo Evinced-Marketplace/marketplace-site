@@ -73,3 +73,47 @@ header.header {
 .figure-row > .guide-figure {
 	margin: 0;
 }
+
+/* Print and PDF: keep each screenshot, code block, table and aside on one page, keep a
+ * heading with the text under it, and hide controls that do nothing on paper. */
+@media print {
+	.guide-figure,
+	.figure-row,
+	.expressive-code,
+	table,
+	.starlight-aside,
+	.card {
+		break-inside: avoid;
+	}
+
+	/* A label paragraph stays with the table or code block under it, and an intro stays with
+	 * a label and its table, so a value never starts a page without its field name. */
+	p:has(+ table),
+	p:has(+ p + table),
+	p:has(+ .expressive-code) {
+		break-after: avoid;
+	}
+
+	/* Chrome won't move a step's label down with its code block on break-after alone, so a step
+	 * that is only a label and a code block stays whole. */
+	li:has(> p:first-child + .expressive-code:last-child) {
+		break-inside: avoid;
+	}
+
+	/* Cap tall screenshots, so a page holds a step and its figure without a large gap. */
+	.guide-figure img {
+		width: auto;
+		max-height: 4.4in;
+	}
+
+	/* Starlight wraps each heading in .sl-heading-wrapper, so the wrapper carries the rule. */
+	.sl-heading-wrapper,
+	h2,
+	h3 {
+		break-after: avoid;
+	}
+
+	.print-hidden {
+		display: none !important;
+	}
+}
