@@ -86,9 +86,18 @@ header.header {
 		break-inside: avoid;
 	}
 
-	/* A label paragraph stays with the table under it. */
-	p:has(+ table) {
+	/* A label paragraph stays with the table or code block under it, and an intro stays with
+	 * a label and its table, so a value never starts a page without its field name. */
+	p:has(+ table),
+	p:has(+ p + table),
+	p:has(+ .expressive-code) {
 		break-after: avoid;
+	}
+
+	/* Chrome won't move a step's label down with its code block on break-after alone, so a step
+	 * that is only a label and a code block stays whole. */
+	li:has(> p:first-child + .expressive-code:last-child) {
+		break-inside: avoid;
 	}
 
 	/* Cap tall screenshots, so a page holds a step and its figure without a large gap. */
