@@ -27,3 +27,16 @@ npm run build     # the same build CI runs
 ## Rules
 
 The rules for changing the site live in [`CLAUDE.md`](CLAUDE.md).
+
+## Guide PDFs
+
+A guide can offer a PDF copy, kept in `public/guides/<product>/<assistant>.pdf` and linked from the page. Print it from the built site:
+
+```bash
+npm run build
+npx astro preview --port 4329 &   # stop it when you're done
+node scripts/guide-pdf.mjs http://localhost:4329/guides/site-scanner-mcp/microsoft-365-copilot/ \
+  public/guides/site-scanner-mcp/microsoft-365-copilot.pdf
+```
+
+The script runs Chrome headless with a throwaway profile; set `CHROME` to the binary if it isn't the default macOS Chrome. The print rules at the end of `src/styles/evinced.css` keep each figure, table and aside on one page.
